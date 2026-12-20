@@ -130,7 +130,7 @@
 </div>
 
 <script src="scenes.js?v=8"></script>
-<script src="font.js?v=6"></script>
+<script src="font.js?v=7"></script>
 <script src="audio.js?v=2"></script>
 <script src="img.js?v=1"></script>
 <script>
@@ -326,8 +326,11 @@ function beginLot() {
   for (let i = 1; i <= 10; i++) if (i !== order) ords.push(i);
   run.order = order;
   run.rivals = names.map((nm, i) => ({ name: nm, order: ords[i], total: Math.round(clamp(C.rivalMean + gauss() * C.rivalSd, C.rivalMin, C.rivalMax)) }));
-  run.lotStop = null; go("lot");
+  // 出番籤：出番は1組ずつ籤で決まる（ネタの前に1本ずつ引き、名前が出た組がすぐ舞台へ）（i＝何本目の籤か、t0＝その籤を引きはじめた時、plates＝10組の名札。並びは出番と関係なし）
+  run.lot = { i: 0, t0: null, op: 0, sc: 0, plates: shuffle(run.rivals.map(r => ({ name: r.name, r })).concat([{ name: run.name, me: 1 }])) };
+  go("lot");
 }
+function startDraw() { const L = run.lot; L.i++; L.t0 = pt; L.op = 0; L.sc = 0; sfx("shine", 0.6); }
 function beginEnter(v, heat0) { run.cv = v; run.heat0 = heat0; run.neta = null; let ni; do ni = Math.floor(rnd() * SC.netas.length); while (ni === run.ni && SC.netas.length > 1); run.ni = ni; go("enter"); run.deba = sfx("deba", 1.0); sfx("clapEnd", 0.45); }
 function fadeStop(h, d = 0.25) { if (!h || !AC) return; const t = AC.currentTime; h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value, t); h.g.gain.linearRampToValueAtTime(0, t + d); try { h.s.stop(t + d + 0.02); } catch (e) {} }
 function beginNeta() { fadeStop(run.deba); run.deba = null; run.neta = newNeta(run.cv, run.heat0, rnd, run.ni); run.endSaid = false; gust = 0; gustNext = 3 + rnd() * 3; bedSet("buzz", 0); go("neta"); refreshBar(); }
@@ -349,7 +352,14 @@ function afterNeta() {
 // いまの順位（同点なら自分が上）
 function rankNow(upto) { return 1 + run.rivals.filter(r => r.order <= upto && r.total > run.total).length; }
 function advance() {
-  if (ph === "lot") { if (run.lotStop == null) { run.lotStop = pt; sfx("don", 0.9); } else if (pt > run.lotStop + 0.5 + 0.22 * (run.order - 1) + 0.3) beginEnter(SC.venues[0], finalHeat0()); else run.lotStop = pt - 5; }
+  if (ph === "lot") {
+    const L = run.lot; if (L.t0 == null) { startDraw(); return; }
+    const e = pt - L.t0;
+    if (e < 0.8) L.t0 = pt - 0.8;                                          // 籤が開くまで飛ばす
+    else if (L.i === run.order) { if (e > 1.2) beginEnter(SC.venues[0], finalHeat0()); }
+    else if (e < 1.9) L.t0 = pt - 1.9;                                     // 点数が出るまで飛ばす
+    else startDraw();
+  }
   else if (ph === "enter") { if (pt > 0.4) beginNeta(); }
   else if (ph === "score") {
     if (run.shown < 7) { run.shown++; sfx("don", 0.8); pt = 0; if (run.shown === 7) { sfx("jajan", 0.8); } }
@@ -602,18 +612,52 @@ function panel(title) {
 function tapHint(s) { g.globalAlpha = 0.55 + 0.45 * Math.sin(tNow * 5); txt(s || "タップで次へ", W / 2, H - 26, F("maru", 13), "#fff"); g.globalAlpha = 1; }
 function nameFit(s, x, y, px, col, al, maxW) { let p = px; g.font = F("dela", p); while (g.measureText(s).width > maxW && p > 9) { p -= 1; g.font = F("dela", p); } txt(s, x, y, F("dela", p), col, al); }
 
+function vtext(str, x, y0, fs, col) { [...str].forEach((c, q) => { const rot = /[ー〜～…―\-]/.test(c); g.save(); g.translate(x, y0 + q * fs * 1.05 + fs / 2); if (rot) g.rotate(Math.PI / 2); txt(c, 0, 0, F("min", fs), col); g.restore(); }); }
+function slip(cx, cy, w, h, name) {   // 籤（白い紙に、上に赤い帯。名前は縦書き）
+  g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 10; g.shadowOffsetY = 4; g.fillStyle = "#fbf6ea"; rr(cx - w / 2, cy - h / 2, w, h, 3); g.fill(); g.restore();
+  g.fillStyle = "#b3122a"; g.fillRect(cx - w / 2, cy - h / 2, w, Math.max(4, h * 0.07)); g.fillStyle = "#d9b25a"; g.fillRect(cx - w / 2, cy - h / 2 + Math.max(4, h * 0.07), w, Math.max(1, h * 0.012));
+  if (name && w > 40) { const n = [...name].length, fs = Math.min(w * 0.5, (h * 0.8) / (n * 1.05)); vtext(name, cx, cy - h / 2 + h * 0.13 + (h * 0.8 - n * fs * 1.05) / 2, fs, "#1a1210"); }
+}
 function drawLot() {
-  panel("出番のくじ");
-  const stopped = run.lotStop != null, num = stopped ? run.order : 1 + Math.floor(tNow * 14) % 10, cy = Math.min(H * 0.3, 190);
-  txt(run.name, W / 2, 84, F("dela", 19), "#fff");
-  const k = stopped ? 1 + 0.4 * Math.exp(-(pt - run.lotStop) * 14) : 1;
-  g.save(); g.translate(W / 2, cy); g.scale(k, k); g.fillStyle = "#fff7d6"; g.strokeStyle = "#f4c84a"; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, 58, 0, 7); g.fill(); g.stroke(); txt(String(num), 0, 4, F("dela", 62), "#b01834"); g.restore();
-  txt(stopped ? "番目" : "タップで引く", W / 2, cy + 80, F("maru", 15), "#fff");
-  if (stopped) {
-    const el = pt - run.lotStop - 0.5, list = run.rivals.filter(r => r.order < run.order).sort((a, b) => a.order - b.order), y0 = cy + 112, rh = Math.min(26, (H - y0 - 60) / 9);
-    if (run.order === 1 && el > 0) { txt("トップバッター。", W / 2, y0 + 14, F("min", 17), "#8fb3ff"); txt("会場は、まだ冷えている。", W / 2, y0 + 40, F("min", 17), "#8fb3ff"); }
-    list.forEach((r, i) => { if (el < i * 0.22) return; const y = y0 + i * rh + rh / 2; txt(r.order + "番目", 30, y, F("maru", 11), "#d9b9a8", "left"); nameFit(r.name, 82, y, 15, "#fff", "left", 190); txt(String(r.total), W - 30, y, F("dela", 17), "#f4c84a", "right"); });
-    if (el > list.length * 0.22 + 0.3) tapHint("タップで舞台へ");
+  panel("出番籤");
+  const L = run.lot, e = L.t0 == null ? -1 : pt - L.t0, cur = L.i, me = cur === run.order, who = me ? run.name : (run.rivals.find(r => r.order === cur) || {}).name;
+  if (e >= 0.8 && !L.op) { L.op = 1; if (me) { sfx("jajan", 0.9); sfx("cheer", 0.8); } else sfx("don", 0.85); }
+  if (!me && e >= 1.9 && !L.sc) { L.sc = 1; sfx("clap", 0.35); }
+  if (!me && L.t0 != null && e > 3.4) startDraw();
+  // 10組の名札（出た組は出番と点数、まだの組はうすく）
+  const ph2 = Math.min(34, H * 0.36 / 5), pw = (W - 36) / 2, yP = H - 5 * ph2 - 40;
+  L.plates.forEach((p, k) => {
+    const x = 14 + (k % 2) * (pw + 8), y = yP + Math.floor(k / 2) * ph2, o = p.me ? run.order : p.r.order, out = o < cur || (o === cur && e >= 0.8), sc = !p.me && (o < cur || (o === cur && e >= 1.9));
+    g.fillStyle = out ? "rgba(40,8,12,.88)" : "rgba(10,2,3,.55)"; rr(x, y + 2, pw, ph2 - 4, 7); g.fill();
+    if (p.me) { g.strokeStyle = "#f4c84a"; g.lineWidth = 2; rr(x, y + 2, pw, ph2 - 4, 7); g.stroke(); }
+    if (o === cur && e >= 0.8) { g.fillStyle = "rgba(244,200,74," + (0.18 + 0.12 * Math.sin(tNow * 8)) + ")"; rr(x, y + 2, pw, ph2 - 4, 7); g.fill(); }
+    if (out) txt(o + "", x + 13, y + ph2 / 2, F("dela", 13), "#f4c84a");
+    g.font = F("maru", 14); let nf = 14; while (g.measureText(p.name).width > pw - (sc ? 64 : 32) && nf > 9) g.font = F("maru", --nf);
+    txt(p.name, x + 26, y + ph2 / 2, F("maru", nf), out ? "#fff" : p.me ? "rgba(255,226,150,.85)" : "rgba(255,255,255,.62)", "left");
+    if (sc) txt(String(p.r.total), x + pw - 8, y + ph2 / 2 + 1, F("dela", 14), "#f4c84a", "right");
+  });
+  // 籤の箱
+  const bh = clamp(H * 0.1, 50, 70), bw = 150, yB = yP - 18, yT = yB - bh, sh = e < 0.4 ? Math.sin(e * 60) * 3 * (1 - e / 0.4) : 0;
+  const top = 64, areaH = yT - top - 30, bigH = clamp(areaH, 90, 250), bigW = Math.min(bigH * 0.36, 86), bigY = top + 10 + bigH / 2;
+  g.fillStyle = "rgba(0,0,0,.5)"; g.beginPath(); g.ellipse(W / 2 + sh, yT + 6, bw * 0.3, 7, 0, 0, 7); g.fill();
+  if (e >= 0 && e < 0.8) {   // 箱から籤が出て、まん中で大きくなる
+    if (e < 0.5) { const u = ease(e / 0.5); g.save(); g.beginPath(); g.rect(0, 0, W, yT + 6); g.clip(); slip(W / 2 + sh, yT + 40 - u * 90, 20, 76); g.restore(); }
+    else { const u = ease((e - 0.5) / 0.3); slip(W / 2, lerp(yT - 50, bigY, u), lerp(20, bigW, u), lerp(76, bigH, u)); }
+  }
+  goldBox(g, W / 2 - bw / 2 + sh, yT, bw, bh, 8, 3); goldText(g, "出 番 籤", W / 2 + sh, yT + bh / 2 + 1, F("min", Math.min(22, bh * 0.38)));
+  g.fillStyle = "#0b0203"; g.beginPath(); g.ellipse(W / 2 + sh, yT + 6, bw * 0.3, 5, 0, 0, 7); g.fill();
+  if (e >= 0.8 && who) {
+    if (me) { const f = clamp(1 - (e - 0.8) / 0.45, 0, 1); if (f > 0) { g.fillStyle = "rgba(255,226,140," + 0.55 * f + ")"; g.fillRect(0, 0, W, H); } }
+    const k = 1 + 0.25 * Math.exp(-(e - 0.8) * 14); g.save(); g.translate(W / 2, bigY); g.scale(k, k); slip(0, 0, bigW, bigH, who); g.restore();
+    const ly = bigY + bigH / 2 + 18;
+    if (me) { goldText(g, cur + "番目", W / 2 - bigW / 2 - 14, bigY, F("dela", 24), "right"); if (e > 1.2) tapHint("タップで舞台へ"); }
+    else { txt(cur + "番目", W / 2 - bigW / 2 - 14, bigY, F("dela", 20), "#fff", "right");
+      if (e >= 1.3) txt(e < 1.9 ? "ネタ中……" : run.rivals.find(r => r.order === cur).total + "点", W / 2 + bigW / 2 + 14, bigY, F(e < 1.9 ? "maru" : "dela", e < 1.9 ? 14 : 22), e < 1.9 ? "#d9b9a8" : "#f4c84a", "left");
+      if (e >= 1.9) tapHint("タップで次の籤"); }
+    void ly;
+  } else if (L.t0 == null) {
+    txt("10組の出番は、1組ずつ籤で決まる。", W / 2, bigY - 12, F("maru", 14), "#fff"); txt("名前が出たら、すぐ舞台へ。", W / 2, bigY + 14, F("maru", 14), "#d9b9a8");
+    tapHint("タップで籤を引く");
   }
 }
 function drawEnter() {
@@ -677,7 +721,7 @@ function drawWait(dt) {
     if (i < 3) goldText(g, (i + 1) + "位", 26, y + rh / 2, F("min", 14), "left"); else txt((i + 1) + "位", 26, y + rh / 2, F("min", 13), "#d9b9a8", "left"); nameFit(r.n, 70, y + rh / 2, 16, r.o === run.wi && !r.me && run.wt < 0.5 ? "#ffd94a" : "#fff", "left", 200); txt(String(r.t), W - 26, y + rh / 2 + 1, F("dela", 18), "#fff", "right"); });
   g.fillStyle = gold(g, y0 + 3 * rh + 3, y0 + 3 * rh + 7); g.fillRect(14, y0 + 3 * rh + 4, W - 28, 3);
   const yb = H - 74;
-  if (!run.waitEnd) { const nx = run.rivals.find(r => r.order === run.wi + 1); if (nx) { txt((run.wi + 1) + "番目", W / 2, yb - 12, F("maru", 12), "#d9b9a8"); nameFit(nx.name + " ……", W / 2, yb + 12, 20, "#fff", "center", W - 40); } }
+  if (!run.waitEnd) { const nx = run.rivals.find(r => r.order === run.wi + 1); if (nx) { txt("出番籤 " + (run.wi + 1) + "本目", W / 2, yb - 12, F("maru", 12), "#d9b9a8"); nameFit(nx.name + " ……", W / 2, yb + 12, 20, "#fff", "center", W - 40); } }
   else { const rk = rankNow(10); txt(rk <= 3 ? "最後まで、残った。" : run.pushed ? "席を、ゆずった。" : rk <= 5 ? "あと少し、届かなかった。" : "届かなかった。", W / 2, yb - 12, F("min", 22), rk <= 3 ? "#ffd94a" : "#ffd9c2"); txt("10組が終わって " + rk + "位", W / 2, yb + 16, F("maru", 14), "#fff"); tapHint(); }
   if (run.pushed && !run.waitEnd) txt("席を、ゆずった。", W / 2, H - 112, F("min", 18), "#ffd9c2");
 }
