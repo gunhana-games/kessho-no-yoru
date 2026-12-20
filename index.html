@@ -129,7 +129,7 @@
   </section>
 </div>
 
-<script src="scenes.js?v=7"></script>
+<script src="scenes.js?v=8"></script>
 <script src="font.js?v=6"></script>
 <script src="audio.js?v=2"></script>
 <script src="img.js?v=1"></script>
@@ -485,9 +485,11 @@ function drawGuy(x, fy, s, suit, o) {
   const hs = suit.hairStyle;   // long＝肩までの長い髪、bob＝まるいおかっぱ、pomp＝高いリーゼント
   if (hs === "long") { rr(-23, -12, 9, 34, 4); g.fill(); rr(14, -12, 9, 34, 4); g.fill(); }
   if (hs === "bob") { g.beginPath(); g.arc(0, -2, 25, Math.PI * 0.92, Math.PI * 2.08); g.lineTo(23, 12); g.lineTo(15, 12); g.lineTo(15, -6); g.lineTo(-15, -6); g.lineTo(-15, 12); g.lineTo(-23, 12); g.closePath(); g.fill(); }
+  if (hs === "buzz") { g.fillStyle = "rgba(40,30,25,.55)"; g.beginPath(); g.arc(0, -2, 21.5, Math.PI * 1.08, Math.PI * 1.92); g.quadraticCurveTo(0, -16, -20.5, -8); g.fill(); }
   if (hs === "pomp") { g.beginPath(); g.ellipse(d * 4, -26, 17, 12, 0, 0, 7); g.fill(); }
   g.beginPath();
-  if (o.hair === 0) { g.arc(0, -3, 22, Math.PI * 1.02, Math.PI * 1.98); g.quadraticCurveTo(d * 4, -12, -22, -4); }
+  if (hs === "buzz") {}
+  else if (o.hair === 0) { g.arc(0, -3, 22, Math.PI * 1.02, Math.PI * 1.98); g.quadraticCurveTo(d * 4, -12, -22, -4); }
   else { g.moveTo(-21, -5); g.lineTo(-20, -24); g.lineTo(20, -24); g.lineTo(21, -5); g.quadraticCurveTo(0, -14, -21, -5); }
   g.fill();
   g.fillStyle = "#1c1612";
@@ -861,7 +863,7 @@ fit(); requestAnimationFrame(frame);
 <!-- アクセス解析ここまで -->
 <script>
 // 応援欄に出す、このゲームの月額メンバーのおまけ（gunhana-support.js が読む）
-window.GH_PERKS=[["月550円",["衣装の着せかえ8種類（2人で別々の服。チェック、ストライプ、落書きの柄など）","会場「敗者復活戦」（勝てば、そのまま決勝へ）","結果の画像に「★ サポーター」の印"]],["月1,100円",["月550円のおまけを全部","＋ 会場「1回戦」（小さな劇場・持ち時間2分）","＋ 会場「準決勝」（大きなホール）"]],["月3,300円",["月1,100円と月550円のおまけを全部","＋ 月に1つ、ゲームへのリクエスト"]]];
+window.GH_PERKS=[["月550円",["衣装の着せかえ7種類（2人で別々の服。チェック、ストライプなど）","会場「敗者復活戦」（勝てば、そのまま決勝へ）","結果の画像に「★ サポーター」の印"]],["月1,100円",["月550円のおまけを全部","＋ 会場「1回戦」（小さな劇場・持ち時間2分）","＋ 会場「準決勝」（大きなホール）"]],["月3,300円",["月1,100円と月550円のおまけを全部","＋ 月に1つ、ゲームへのリクエスト"]]];
 </script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>

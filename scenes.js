@@ -48,13 +48,17 @@ const SC = {
       { a: "#f08a24", b: "#d0701a", legs: "#3a3f4a", shirt: "#d9ecf7", tile: "#2e6fb0", open: 1, hairCol: "#e9cf7e" },
       { a: "#1f2a4d", b: "#18213c", legs: "#18213c", stripe: "rgba(255,255,255,.22)", tie: "#b3262e", tieStripe: "#f1d6a0", wide: 1.1 },
     ] },
-    { name: "紺",     a: "#27407a", b: "#1b2c57", tie: "#d6453d", m: 0 },
-    { name: "グレー", a: "#6b7280", b: "#4b5261", tie: "#2f6fd0", m: 0 },
-    // ここから月額メンバー（おやつ）の着せかえ。2026年の決勝の夜の衣装をもとにした（名前は出さない）。左＝ボケ、右＝ツッコミ
-    { name: "ワインと落書き", a: "linear-gradient(90deg, #6e2235 50%, #f1efe8 50%)", m: 1, duo: [
+    { name: "ワインと落書き", a: "linear-gradient(90deg, #6e2235 50%, #f1efe8 50%)", m: 0, duo: [
       { a: "#6e2235", b: "#561a29", legs: "#3a2a30", tie: "#9aa0a8", hairStyle: "bob", hairCol: "#f0d77a", glasses: "#5a4a3a" },
       { a: "#f1efe8", b: "#e2dfd5", legs: "#2a2a30", doodle: "#2a2a2a", neck: "tee", shirt: "#ffffff", print: "#f0c7a0", hairStyle: "long" },
     ] },
+    { name: "ピンクのベスト", a: "#e98fb4", m: 0, duo: [
+      { a: "#e98fb4", b: "#f4f1ec", legs: "#2e2a33", tie: "#d6457f", hairStyle: "buzz", glasses: "#2a2a2a" },
+      { a: "#e98fb4", b: "#f2b6cc", legs: "#2e2a33", shirt: "#f6c3d6", tie: "#d6457f", wide: 1.1 },
+    ] },
+    { name: "紺",     a: "#27407a", b: "#1b2c57", tie: "#d6453d", m: 0 },
+    { name: "グレー", a: "#6b7280", b: "#4b5261", tie: "#2f6fd0", m: 0 },
+    // ここから月額メンバー（おやつ）の着せかえ。2026年の決勝の夜の衣装をもとにした（名前は出さない。上の「ワインと落書き」「ピンクのベスト」も同じで、無料）。左＝ボケ、右＝ツッコミ
     { name: "赤いチェック", a: "#9c2a2e", m: 1, duo: [
       { a: "#9c2a2e", b: "#7e1f24", legs: "#2a2e3a", plaid: "rgba(40,10,20,.35)", shirt: "#2c3a55", tie: "#3a2440", glasses: "#2a2a2a" },
       { a: "#9c2a2e", b: "#7e1f24", legs: "#2a2e3a", plaid: "rgba(40,10,20,.35)", tie: "#3d5a9a", tieStripe: "#e3c25a", glasses: "#2a2a2a" },
