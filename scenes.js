@@ -43,6 +43,11 @@ const SC = {
 
   // ---- 衣装 ----
   suits: [
+    // 2人で別の衣装（左＝ボケはオレンジの上着に柄シャツ、右＝ツッコミは紺のストライプのスーツに赤いネクタイ）
+    { name: "オレンジと紺", a: "linear-gradient(90deg, #f08a24 50%, #1f2a4d 50%)", m: 0, duo: [
+      { a: "#f08a24", b: "#d0701a", legs: "#3a3f4a", shirt: "#d9ecf7", tile: "#2e6fb0", open: 1, hairCol: "#e9cf7e" },
+      { a: "#1f2a4d", b: "#18213c", legs: "#18213c", stripe: "rgba(255,255,255,.22)", tie: "#b3262e", tieStripe: "#f1d6a0", wide: 1.1 },
+    ] },
     { name: "紺",     a: "#27407a", b: "#1b2c57", tie: "#d6453d", m: 0 },
     { name: "グレー", a: "#6b7280", b: "#4b5261", tie: "#2f6fd0", m: 0 },
     { name: "赤",     a: "#c0392b", b: "#8e2a20", tie: "#f3d36b", m: 1 },

@@ -129,7 +129,7 @@
   </section>
 </div>
 
-<script src="scenes.js?v=5"></script>
+<script src="scenes.js?v=6"></script>
 <script src="font.js?v=6"></script>
 <script src="audio.js?v=2"></script>
 <script src="img.js?v=1"></script>
@@ -434,17 +434,26 @@ function drawStage(heat, light) {
 function drawMic(fy, s) { const x = W / 2; g.strokeStyle = "#9aa3b5"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, fy); g.lineTo(x, fy - 104 * s); g.stroke(); g.fillStyle = "#30364a"; g.beginPath(); g.ellipse(x, fy, 15 * s, 4 * s, 0, 0, 7); g.fill(); g.fillStyle = "#c9cfdb"; rr(x - 9 * s, fy - 126 * s, 18 * s, 24 * s, 3); g.fill(); g.fillStyle = "#6d7487"; for (let i = 0; i < 4; i++) g.fillRect(x - 6 * s, fy - 122 * s + i * 5 * s, 12 * s, 1.6 * s); }
 // 漫才師。o: dir（顔の向き）、talk、up（手ぶり 0〜1）、lean、chop（ツッコミの時間）、bow、hair、ouch
 function drawGuy(x, fy, s, suit, o) {
+  if (suit.duo) suit = suit.duo[o.hair] || suit.duo[0];
   g.save(); g.translate(x, fy); g.scale(s, s); g.rotate(o.lean || 0);
-  const d = o.dir, sq = o.sq || 0; g.scale(1 + sq * 0.12, 1 - sq * 0.1);
+  const d = o.dir, sq = o.sq || 0; g.scale((1 + sq * 0.12) * (suit.wide || 1), 1 - sq * 0.1);
   g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(0, 1, 30, 6, 0, 0, 7); g.fill();
-  g.fillStyle = suit.b; rr(-17, -64, 14, 62, 4); g.fill(); rr(3, -64, 14, 62, 4); g.fill();
+  g.fillStyle = suit.legs || suit.b; rr(-17, -64, 14, 62, 4); g.fill(); rr(3, -64, 14, 62, 4); g.fill();
   g.fillStyle = "#14141a"; rr(-21, -7, 20, 8, 3); g.fill(); rr(1, -7, 20, 8, 3); g.fill();
   g.translate(0, -60); g.rotate((o.bow || 0) * 0.85 * d);
   const arm = (sx, hx, hy) => { g.strokeStyle = suit.b; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(sx, -54); g.lineTo(hx, hy); g.stroke(); g.fillStyle = "#f0c7a0"; g.beginPath(); g.arc(hx, hy, 7, 0, 7); g.fill(); };
   arm(-d * 21, -d * 25, -4 + (o.bow || 0) * 20);                               // 奥の腕
   g.fillStyle = suit.a; rr(-25, -68, 50, 72, 11); g.fill();
-  g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-9, -68); g.lineTo(9, -68); g.lineTo(0, -44); g.fill();
-  g.fillStyle = suit.tie; g.beginPath(); g.moveTo(-3.5, -64); g.lineTo(3.5, -64); g.lineTo(2, -38); g.lineTo(0, -34); g.lineTo(-2, -38); g.fill();
+  if (suit.stripe) { g.save(); rr(-25, -68, 50, 72, 11); g.clip(); g.strokeStyle = suit.stripe; g.lineWidth = 1.2; for (let sx = -22; sx < 25; sx += 6) { g.beginPath(); g.moveTo(sx, -68); g.lineTo(sx, 4); g.stroke(); } g.restore(); }
+  if (suit.open) {   // 柄シャツの開いたえり（ネクタイなし）
+    g.save(); g.beginPath(); g.moveTo(-12, -68); g.lineTo(12, -68); g.lineTo(0, -36); g.closePath(); g.fillStyle = suit.shirt; g.fill(); g.clip();
+    g.fillStyle = suit.tile; for (let ty = -68; ty < -36; ty += 6) for (let tx = -12; tx < 12; tx += 6) { g.fillRect(tx + 1, ty + 1, 4, 4); g.fillStyle = suit.shirt; g.fillRect(tx + 2.2, ty + 2.2, 1.6, 1.6); g.fillStyle = suit.tile; }
+    g.restore(); g.fillStyle = "#f0c7a0"; g.beginPath(); g.moveTo(-4, -68); g.lineTo(4, -68); g.lineTo(0, -60); g.fill();
+  } else {
+    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-9, -68); g.lineTo(9, -68); g.lineTo(0, -44); g.fill();
+    g.fillStyle = suit.tie; g.beginPath(); g.moveTo(-3.5, -64); g.lineTo(3.5, -64); g.lineTo(2, -38); g.lineTo(0, -34); g.lineTo(-2, -38); g.fill();
+    if (suit.tieStripe) { g.save(); g.clip(); g.strokeStyle = suit.tieStripe; g.lineWidth = 1.3; for (let ty = -64; ty < -30; ty += 5) { g.beginPath(); g.moveTo(-5, ty); g.lineTo(5, ty + 4); g.stroke(); } g.restore(); }
+  }
   // 手前の腕
   let hx = d * 25, hy = -4;
   if (o.chop != null) { const c = o.chop; if (c < 0) { const k = clamp(1 + c / 0.14, 0, 1); hx = lerp(hx, -d * 6, k); hy = lerp(hy, -112, k); } else if (c < 0.26) { hx = d * 66; hy = -58; } else { const k = ease((c - 0.26) / 0.22); hx = lerp(d * 66, d * 25, k); hy = lerp(-58, -4, k); } }
@@ -453,7 +462,7 @@ function drawGuy(x, fy, s, suit, o) {
   // 頭
   g.translate(0, -92 + (o.ouch ? 3 : 0)); g.rotate((o.ouch || 0) * -d * 0.25);
   g.fillStyle = "#f0c7a0"; g.beginPath(); g.arc(0, 0, 21, 0, 7); g.fill();
-  g.fillStyle = "#1c1612"; g.beginPath();
+  g.fillStyle = suit.hairCol || "#1c1612"; g.beginPath();
   if (o.hair === 0) { g.arc(0, -3, 22, Math.PI * 1.02, Math.PI * 1.98); g.quadraticCurveTo(d * 4, -12, -22, -4); }
   else { g.moveTo(-21, -5); g.lineTo(-20, -24); g.lineTo(20, -24); g.lineTo(21, -5); g.quadraticCurveTo(0, -14, -21, -5); }
   g.fill();
