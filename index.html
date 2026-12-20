@@ -129,7 +129,7 @@
   </section>
 </div>
 
-<script src="scenes.js?v=6"></script>
+<script src="scenes.js?v=7"></script>
 <script src="font.js?v=6"></script>
 <script src="audio.js?v=2"></script>
 <script src="img.js?v=1"></script>
@@ -443,16 +443,35 @@ function drawGuy(x, fy, s, suit, o) {
   g.translate(0, -60); g.rotate((o.bow || 0) * 0.85 * d);
   const arm = (sx, hx, hy) => { g.strokeStyle = suit.b; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(sx, -54); g.lineTo(hx, hy); g.stroke(); g.fillStyle = "#f0c7a0"; g.beginPath(); g.arc(hx, hy, 7, 0, 7); g.fill(); };
   arm(-d * 21, -d * 25, -4 + (o.bow || 0) * 20);                               // 奥の腕
-  g.fillStyle = suit.a; rr(-25, -68, 50, 72, 11); g.fill();
-  if (suit.stripe) { g.save(); rr(-25, -68, 50, 72, 11); g.clip(); g.strokeStyle = suit.stripe; g.lineWidth = 1.2; for (let sx = -22; sx < 25; sx += 6) { g.beginPath(); g.moveTo(sx, -68); g.lineTo(sx, 4); g.stroke(); } g.restore(); }
-  if (suit.open) {   // 柄シャツの開いたえり（ネクタイなし）
+  // 上着（grad＝上着なしのシャツの色の移り変わり、stripe＝縦じま、plaid＝チェック、doodle＝落書きの柄）
+  if (suit.grad) { const gr = g.createLinearGradient(0, -68, 0, 4); gr.addColorStop(0, suit.a); gr.addColorStop(1, suit.grad); g.fillStyle = gr; } else g.fillStyle = suit.a;
+  rr(-25, -68, 50, 72, 11); g.fill();
+  if (suit.stripe || suit.plaid || suit.doodle) {
+    g.save(); rr(-25, -68, 50, 72, 11); g.clip();
+    if (suit.stripe) { g.strokeStyle = suit.stripe; g.lineWidth = suit.stripeW || 1.2; for (let sx = -22; sx < 25; sx += suit.stripeGap || 6) { g.beginPath(); g.moveTo(sx, -68); g.lineTo(sx, 4); g.stroke(); } }
+    if (suit.plaid) { g.strokeStyle = suit.plaid; g.lineWidth = 1.6; for (let k = -22; k < 25; k += 8) { g.beginPath(); g.moveTo(k, -68); g.lineTo(k, 4); g.stroke(); } for (let k = -64; k < 4; k += 8) { g.beginPath(); g.moveTo(-25, k); g.lineTo(25, k); g.stroke(); } }
+    if (suit.doodle) { g.strokeStyle = suit.doodle; g.lineWidth = 1.1; for (let k = 0; k < 26; k++) { const px = -23 + ((k * 37) % 46), py = -66 + ((k * 23) % 68); g.beginPath(); g.arc(px, py, 2 + (k % 3), k, k + 3.6); g.stroke(); } }
+    g.restore();
+  }
+  const neck = suit.neck || (suit.open ? "open" : "tie");
+  if (neck === "open") {   // 柄シャツの開いたえり（ネクタイなし）
     g.save(); g.beginPath(); g.moveTo(-12, -68); g.lineTo(12, -68); g.lineTo(0, -36); g.closePath(); g.fillStyle = suit.shirt; g.fill(); g.clip();
-    g.fillStyle = suit.tile; for (let ty = -68; ty < -36; ty += 6) for (let tx = -12; tx < 12; tx += 6) { g.fillRect(tx + 1, ty + 1, 4, 4); g.fillStyle = suit.shirt; g.fillRect(tx + 2.2, ty + 2.2, 1.6, 1.6); g.fillStyle = suit.tile; }
+    if (suit.tile) { g.fillStyle = suit.tile; for (let ty = -68; ty < -36; ty += 6) for (let tx = -12; tx < 12; tx += 6) { g.fillRect(tx + 1, ty + 1, 4, 4); g.fillStyle = suit.shirt; g.fillRect(tx + 2.2, ty + 2.2, 1.6, 1.6); g.fillStyle = suit.tile; } }
     g.restore(); g.fillStyle = "#f0c7a0"; g.beginPath(); g.moveTo(-4, -68); g.lineTo(4, -68); g.lineTo(0, -60); g.fill();
+  } else if (neck === "tee") {   // 上着の下にTシャツ（print＝胸の絵）
+    g.fillStyle = suit.shirt || "#fff"; g.beginPath(); g.moveTo(-11, -68); g.lineTo(11, -68); g.lineTo(9, 4); g.lineTo(-9, 4); g.fill();
+    g.fillStyle = "#f0c7a0"; g.beginPath(); g.ellipse(0, -68, 5, 3, 0, 0, Math.PI); g.fill();
+    if (suit.print) { g.fillStyle = suit.print; g.beginPath(); g.arc(0, -40, 6, 0, 7); g.fill(); g.fillStyle = "#3a2a22"; g.beginPath(); g.arc(0, -43, 6, Math.PI, 0); g.fill(); }
+  } else if (neck === "none") {   // 上着なし（シャツだけ）＋ネクタイ
+    g.fillStyle = suit.tie; g.beginPath(); g.moveTo(-3.5, -66); g.lineTo(3.5, -66); g.lineTo(2, -38); g.lineTo(0, -34); g.lineTo(-2, -38); g.fill();
+    g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-8, -68); g.lineTo(0, -62); g.lineTo(8, -68); g.stroke();
   } else {
-    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(-9, -68); g.lineTo(9, -68); g.lineTo(0, -44); g.fill();
-    g.fillStyle = suit.tie; g.beginPath(); g.moveTo(-3.5, -64); g.lineTo(3.5, -64); g.lineTo(2, -38); g.lineTo(0, -34); g.lineTo(-2, -38); g.fill();
-    if (suit.tieStripe) { g.save(); g.clip(); g.strokeStyle = suit.tieStripe; g.lineWidth = 1.3; for (let ty = -64; ty < -30; ty += 5) { g.beginPath(); g.moveTo(-5, ty); g.lineTo(5, ty + 4); g.stroke(); } g.restore(); }
+    g.fillStyle = suit.shirt || "#fff"; g.beginPath(); g.moveTo(-9, -68); g.lineTo(9, -68); g.lineTo(0, -44); g.fill();
+    if (neck === "bow") { g.fillStyle = suit.tie; g.beginPath(); g.moveTo(0, -64); g.lineTo(-7, -68); g.lineTo(-7, -60); g.closePath(); g.moveTo(0, -64); g.lineTo(7, -68); g.lineTo(7, -60); g.closePath(); g.fill(); g.beginPath(); g.arc(0, -64, 2, 0, 7); g.fill(); }
+    else if (neck === "tie") {
+      g.fillStyle = suit.tie; g.beginPath(); g.moveTo(-3.5, -64); g.lineTo(3.5, -64); g.lineTo(2, -38); g.lineTo(0, -34); g.lineTo(-2, -38); g.fill();
+      if (suit.tieStripe) { g.save(); g.clip(); g.strokeStyle = suit.tieStripe; g.lineWidth = 1.3; for (let ty = -64; ty < -30; ty += 5) { g.beginPath(); g.moveTo(-5, ty); g.lineTo(5, ty + 4); g.stroke(); } g.restore(); }
+    }
   }
   // 手前の腕
   let hx = d * 25, hy = -4;
@@ -462,13 +481,19 @@ function drawGuy(x, fy, s, suit, o) {
   // 頭
   g.translate(0, -92 + (o.ouch ? 3 : 0)); g.rotate((o.ouch || 0) * -d * 0.25);
   g.fillStyle = "#f0c7a0"; g.beginPath(); g.arc(0, 0, 21, 0, 7); g.fill();
-  g.fillStyle = suit.hairCol || "#1c1612"; g.beginPath();
+  g.fillStyle = suit.hairCol || "#1c1612";
+  const hs = suit.hairStyle;   // long＝肩までの長い髪、bob＝まるいおかっぱ、pomp＝高いリーゼント
+  if (hs === "long") { rr(-23, -12, 9, 34, 4); g.fill(); rr(14, -12, 9, 34, 4); g.fill(); }
+  if (hs === "bob") { g.beginPath(); g.arc(0, -2, 25, Math.PI * 0.92, Math.PI * 2.08); g.lineTo(23, 12); g.lineTo(15, 12); g.lineTo(15, -6); g.lineTo(-15, -6); g.lineTo(-15, 12); g.lineTo(-23, 12); g.closePath(); g.fill(); }
+  if (hs === "pomp") { g.beginPath(); g.ellipse(d * 4, -26, 17, 12, 0, 0, 7); g.fill(); }
+  g.beginPath();
   if (o.hair === 0) { g.arc(0, -3, 22, Math.PI * 1.02, Math.PI * 1.98); g.quadraticCurveTo(d * 4, -12, -22, -4); }
   else { g.moveTo(-21, -5); g.lineTo(-20, -24); g.lineTo(20, -24); g.lineTo(21, -5); g.quadraticCurveTo(0, -14, -21, -5); }
   g.fill();
   g.fillStyle = "#1c1612";
   if (o.ouch > 0.3) { g.lineWidth = 2.4; g.strokeStyle = "#1c1612"; for (const e of [-1, 1]) { const ex = d * 5 + e * 7; g.beginPath(); g.moveTo(ex - 3.5, 0); g.lineTo(ex + 3.5, 3); g.moveTo(ex + 3.5, -1); g.lineTo(ex - 3.5, 3); g.stroke(); } }
   else for (const e of [-1, 1]) { g.beginPath(); g.ellipse(d * 5 + e * 7, 1, 2.3, 3, 0, 0, 7); g.fill(); }
+  if (suit.glasses) { g.strokeStyle = suit.glasses; g.lineWidth = 1.6; for (const e of [-1, 1]) { g.beginPath(); g.arc(d * 5 + e * 7, 1, 5.2, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(d * 5 - 1.8, 1); g.lineTo(d * 5 + 1.8, 1); g.stroke(); }
   const mo = o.talk ? 2 + 4 * Math.abs(Math.sin(tNow * 16)) : 0;
   g.fillStyle = "#7a2b22"; g.beginPath(); if (mo) g.ellipse(d * 5, 10, 5.5, mo, 0, 0, 7); else g.ellipse(d * 5, 10, 5, 1.4, 0, 0, 7); g.fill();
   g.restore();
@@ -836,7 +861,7 @@ fit(); requestAnimationFrame(frame);
 <!-- アクセス解析ここまで -->
 <script>
 // 応援欄に出す、このゲームの月額メンバーのおまけ（gunhana-support.js が読む）
-window.GH_PERKS=[["月550円",["衣装の着せかえ（赤・白・金・もも）","会場「敗者復活戦」（勝てば、そのまま決勝へ）","結果の画像に「★ サポーター」の印"]],["月1,100円",["月550円のおまけを全部","＋ 会場「1回戦」（小さな劇場・持ち時間2分）","＋ 会場「準決勝」（大きなホール）"]],["月3,300円",["月1,100円と月550円のおまけを全部","＋ 月に1つ、ゲームへのリクエスト"]]];
+window.GH_PERKS=[["月550円",["衣装の着せかえ8種類（2人で別々の服。チェック、ストライプ、落書きの柄など）","会場「敗者復活戦」（勝てば、そのまま決勝へ）","結果の画像に「★ サポーター」の印"]],["月1,100円",["月550円のおまけを全部","＋ 会場「1回戦」（小さな劇場・持ち時間2分）","＋ 会場「準決勝」（大きなホール）"]],["月3,300円",["月1,100円と月550円のおまけを全部","＋ 月に1つ、ゲームへのリクエスト"]]];
 </script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>

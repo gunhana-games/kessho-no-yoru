@@ -50,10 +50,39 @@ const SC = {
     ] },
     { name: "紺",     a: "#27407a", b: "#1b2c57", tie: "#d6453d", m: 0 },
     { name: "グレー", a: "#6b7280", b: "#4b5261", tie: "#2f6fd0", m: 0 },
-    { name: "赤",     a: "#c0392b", b: "#8e2a20", tie: "#f3d36b", m: 1 },
-    { name: "白",     a: "#f1ede2", b: "#cfc8b6", tie: "#1d1d1f", m: 1 },
-    { name: "金",     a: "#d9a93a", b: "#a67c1f", tie: "#7a1f1f", m: 1 },
-    { name: "もも",   a: "#e58aa8", b: "#b9607f", tie: "#ffffff", m: 1 },
+    // ここから月額メンバー（おやつ）の着せかえ。2026年の決勝の夜の衣装をもとにした（名前は出さない）。左＝ボケ、右＝ツッコミ
+    { name: "ワインと落書き", a: "linear-gradient(90deg, #6e2235 50%, #f1efe8 50%)", m: 1, duo: [
+      { a: "#6e2235", b: "#561a29", legs: "#3a2a30", tie: "#9aa0a8", hairStyle: "bob", hairCol: "#f0d77a", glasses: "#5a4a3a" },
+      { a: "#f1efe8", b: "#e2dfd5", legs: "#2a2a30", doodle: "#2a2a2a", neck: "tee", shirt: "#ffffff", print: "#f0c7a0", hairStyle: "long" },
+    ] },
+    { name: "赤いチェック", a: "#9c2a2e", m: 1, duo: [
+      { a: "#9c2a2e", b: "#7e1f24", legs: "#2a2e3a", plaid: "rgba(40,10,20,.35)", shirt: "#2c3a55", tie: "#3a2440", glasses: "#2a2a2a" },
+      { a: "#9c2a2e", b: "#7e1f24", legs: "#2a2e3a", plaid: "rgba(40,10,20,.35)", tie: "#3d5a9a", tieStripe: "#e3c25a", glasses: "#2a2a2a" },
+    ] },
+    { name: "黒と水色", a: "linear-gradient(90deg, #26262b 50%, #6aa6dc 50%)", m: 1, duo: [
+      { a: "#26262b", b: "#1d1d22", legs: "#1d1d22", neck: "tee", shirt: "#18181c", hairStyle: "long" },
+      { a: "#5d9fd8", grad: "#eef5fb", b: "#6aa6dc", legs: "#2a3346", neck: "none", tie: "#24304f" },
+    ] },
+    { name: "紺と茶", a: "linear-gradient(90deg, #26345a 50%, #7a5434 50%)", m: 1, duo: [
+      { a: "#26345a", b: "#1e2a48", legs: "#2a2e3a", neck: "tee", shirt: "#ffffff" },
+      { a: "#7a5434", b: "#644429", legs: "#3a2e26", tie: "#a8a39a" },
+    ] },
+    { name: "青みどり", a: "#45605f", m: 1, duo: [
+      { a: "#45605f", b: "#3a5150", legs: "#3a5150", tie: "#7a4a2e", tieStripe: "#c9a46a", glasses: "#2a2a2a" },
+      { a: "#45605f", b: "#3a5150", legs: "#3a5150", tie: "#5a3a26", glasses: "#2a2a2a" },
+    ] },
+    { name: "黒スーツ", a: "#18181d", m: 1, duo: [
+      { a: "#18181d", b: "#111115", legs: "#111115", tie: "#0b0b0e", hairStyle: "long", glasses: "#2a2a2a" },
+      { a: "#18181d", b: "#111115", legs: "#111115", tie: "#0b0b0e", hairStyle: "pomp" },
+    ] },
+    { name: "紺の2人", a: "#232c40", m: 1, duo: [
+      { a: "#232c40", b: "#1c2334", legs: "#1c2334", tie: "#e9e6df", glasses: "#2a2a2a" },
+      { a: "#262a36", b: "#1e222c", legs: "#1e222c", neck: "open", shirt: "#6b5a44" },
+    ] },
+    { name: "ストライプと黒", a: "linear-gradient(90deg, #22345e 50%, #232326 50%)", m: 1, duo: [
+      { a: "#22345e", b: "#1b2a4c", legs: "#1b2a4c", stripe: "rgba(255,255,255,.75)", stripeGap: 9, stripeW: 1.8, neck: "bow", tie: "#7a1f2a", hairCol: "#4a4440", glasses: "#6a5a50" },
+      { a: "#232326", b: "#1b1b1e", legs: "#1b1b1e", neck: "tee", shirt: "#ffffff", hairCol: "#5a3a26" },
+    ] },
   ],
 
   // ---- 審査員（全員、このゲームの中だけの人） ----
