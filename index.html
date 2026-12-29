@@ -557,6 +557,9 @@ document.querySelectorAll("#bar button").forEach(b => b.addEventListener("pointe
 cv.addEventListener("pointerdown", e => { e.preventDefault(); audioInit(); advance(); });
 addEventListener("keydown", e => {
   if (e.target === $("nameIn")) { if (e.key === "Enter") $("nameIn").blur(); return; }
+  if (e.repeat) return;   // 押しっぱなしで、ネタが終わったり先へ進んだりしないように
+  const b = e.target.closest && e.target.closest("button, a");
+  if (b && (e.key === " " || e.key === "Enter")) { if (b.closest("#bar")) { e.preventDefault(); press(b.dataset.k); } return; }   // 選んでいるボタンの動きを優先する
   if (ph === "neta") { const k = { "1": "small", "2": "big", "3": "tendon", "4": "end", "Enter": "end" }[e.key]; if (k) press(k); }
   else if (e.key === " " || e.key === "Enter") { if (ph === "title") { if (!$("sTitle").hidden) startRun(); } else if (ph !== "result") advance(); }
 });
