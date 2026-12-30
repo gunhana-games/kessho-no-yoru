@@ -83,3 +83,9 @@
 - 音を切る：右上の「音」ボタン（`localStorage` の `kessho-mute`）。
 - コンソールの `DBG`：`DBG.run`（今の回）、`DBG.ph`（場面）、`DBG.press("small")`、`DBG.advance()`。`DBG.auto = false` にして `DBG.step(1/30)` で時間を手で進められる。
 - 自動プレイで測った点（200回ずつ、出番が真ん中の時）：うまく待つ 660〜673、人なみ 631〜655、雑 594〜645、連打 約600。ほかの組は平均638、3位の線は650前後。
+
+## ほかの言語（英語・中国語・韓国語）
+
+- 最初の画面のボタン（`data-gh-lang`）で切りかわる。`lang/` と `howto/<言語>/` は道具で作った物なので、手で直さない。
+- 訳の元は `アプリ/tools/lang/dict/kessho-no-yoru/`。作り方は `アプリ/tools/lang/書き方.md`。文や遊び方を変えたら、訳も足して作り直す。
+- `lang/` の書体は Google Fonts の物（SIL Open Font License 1.1 など。作者と出どころは `lang/LICENSE.txt`）。

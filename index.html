@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<script>window.GH_RAW={fill:CanvasRenderingContext2D.prototype.fillText,measure:CanvasRenderingContext2D.prototype.measureText}</script>
 <meta charset="utf-8">
+<script src="lang/lang.js?v=08d8d15"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>決勝の夜</title>
 <!-- 検索やSNSで表示される説明・カード画像 -->
@@ -74,6 +76,11 @@
   #hist { width:100%; max-width:360px; margin:14px 0 0; font-size:12px; color:var(--sub); text-align:left; line-height:1.7; }
   #hist b { color:var(--ink); font-weight:400; }
   #mute { position:absolute; top:6px; right:6px; z-index:5; font:inherit; font-size:11px; color:var(--sub); background:rgba(10,2,3,.6); border:1px solid #a9843a; border-radius:999px; padding:4px 9px; }
+  /* 日本語のほかの言語 */
+  html:not([lang=ja]) .kicker { letter-spacing:.06em; padding-left:0; }
+  html:not([lang=ja]) #bar button b { font-size:16px; }
+  html[lang=en] h1 { font-size:50px; }
+  html[lang=en] #bar button i { font-size:10px; }
   @media (max-height:600px) { h1 { font-size:50px; } .lead { margin:10px 0; font-size:13.5px; } .big { margin-top:10px; } }
 </style>
 </head>
@@ -269,7 +276,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
       <div class="chips" id="suitChips"></div>
       <p id="optNote"></p>
     </div>
-    <div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
+    <div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a><div data-gh-lang></div></div>
     <div data-gh-member></div>
   </section>
 
@@ -569,15 +576,18 @@ addEventListener("keydown", e => {
    ===================================================================== */
 function rr(x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else { g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); } }
 function txt(s, x, y, font, col, al, stroke, sw) { g.font = font; g.textAlign = al || "center"; g.textBaseline = "middle"; if (stroke) { g.lineJoin = "round"; g.lineWidth = sw || 5; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = col; g.fillText(s, x, y); }
+// 訳さずに、そのまま書く（舞台のせりふの日本語と、もう訳した文字に使う。GH_RAW は head で取っておいた元の命令）
+function raw(s, x, y, font, col) { g.font = font; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col; GH_RAW.fill.call(g, s, x, y); }
+const rawW = s => GH_RAW.measure.call(g, s).width;
 // 文の切れ目（、。！？…と空白）で行を分ける。1つの切れはしが長すぎる時だけ、字で分ける
 function wrap(s, font, maxW) {
   g.font = font; const out = [], toks = s.match(/[^、。！？…\s]*[、。！？…]*\s*/g).filter(t => t); let line = "";
   const push = () => { if (line.trim()) out.push(line.trim()); line = ""; };
   for (const tk of toks) {
-    if (g.measureText((line + tk).trim()).width <= maxW) { line += tk; continue; }
+    if (rawW((line + tk).trim()) <= maxW) { line += tk; continue; }
     push();
-    if (g.measureText(tk.trim()).width <= maxW) { line = tk; continue; }
-    for (const ch of tk) { if (g.measureText(line + ch).width > maxW && line && !"、。！？…」』".includes(ch)) push(); line += ch; }
+    if (rawW(tk.trim()) <= maxW) { line = tk; continue; }
+    for (const ch of tk) { if (rawW(line + ch) > maxW && line && !"、。！？…」』".includes(ch)) push(); line += ch; }
   }
   push(); return out;
 }
@@ -673,14 +683,19 @@ function drawGuy(x, fy, s, suit, o) {
 }
 function drawBubble(text, x, y, side, age, hit) {
   const font = F("rock", hit ? 18 : 14.5), lines = wrap(text, font, hit ? 160 : 166), lh = hit ? 24 : 20;
-  let w = 0; g.font = font; for (const l of lines) w = Math.max(w, g.measureText(l).width); w += 24; const h = lines.length * lh + 16;
+  let w = 0; g.font = font; for (const l of lines) w = Math.max(w, rawW(l));
+  // 日本語のほかの言語の時は、せりふの下に小さく訳を出す
+  const sf = F("maru", hit ? 12.5 : 11.5), sh = hit ? 15 : 14; let sub = [];
+  if (ghLang.id !== "ja") { g.font = sf; sub = ghLang.wrap(g, T(text), 172); for (const l of sub) w = Math.max(w, rawW(l)); }
+  w += 24; const h = lines.length * lh + 16 + (sub.length ? sub.length * sh + 3 : 0);
   const k = hit ? (age < 0.06 ? 1.35 : 1 + 0.35 * Math.exp(-(age - 0.06) * 18)) : ease(age / 0.12);
   x = clamp(x, w / 2 + 6, W - w / 2 - 6);
   g.save(); g.translate(x, y); g.scale(k, k); g.globalAlpha = hit ? 1 : clamp(age / 0.08, 0, 1);
   g.fillStyle = hit ? "#fff7d6" : "#fff"; g.strokeStyle = hit ? "#e2445c" : "#2a0a0e"; g.lineWidth = hit ? 4 : 2.5;
   rr(-w / 2, -h, w, h, 12); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(side * 6, -1.5); g.lineTo(side * 20, 13); g.lineTo(side * 24, -1.5); g.fill(); g.beginPath(); g.moveTo(side * 6, -1); g.lineTo(side * 20, 13); g.lineTo(side * 24, -1); g.stroke();
-  lines.forEach((l, i) => txt(l, 0, -h + 8 + lh * (i + 0.5), font, hit ? "#b01834" : "#2a0a0e"));
+  lines.forEach((l, i) => raw(l, 0, -h + 8 + lh * (i + 0.5), font, hit ? "#b01834" : "#2a0a0e"));
+  sub.forEach((l, i) => raw(l, 0, -h + 11 + lh * lines.length + sh * (i + 0.5), sf, hit ? "#7a3a2a" : "#6a5558"));
   g.restore();
 }
 function drawAudience(L, heat, crowd) {
@@ -773,11 +788,14 @@ function panel(title) {
 function tapHint(s) { g.globalAlpha = 0.55 + 0.45 * Math.sin(tNow * 5); txt(s || "タップで次へ", W / 2, H - 26, F("maru", 13), "#fff"); g.globalAlpha = 1; }
 function nameFit(s, x, y, px, col, al, maxW) { let p = px; g.font = F("dela", p); while (g.measureText(s).width > maxW && p > 9) { p -= 1; g.font = F("dela", p); } txt(s, x, y, F("dela", p), col, al); }
 
-function vtext(str, x, y0, fs, col) { [...str].forEach((c, q) => { const rot = /[ー〜～…―\-]/.test(c); g.save(); g.translate(x, y0 + q * fs * 1.05 + fs / 2); if (rot) g.rotate(Math.PI / 2); txt(c, 0, 0, F("min", fs), col); g.restore(); }); }
+function vtext(str, x, y0, fs, col) { [...str].forEach((c, q) => { const rot = /[ー〜～…―\-]/.test(c); g.save(); g.translate(x, y0 + q * fs * 1.05 + fs / 2); if (rot) g.rotate(Math.PI / 2); raw(c, 0, 0, F("min", fs), col); g.restore(); }); }
+// 英語の名前は、縦に積まずに、横に倒して書く（len＝使える長さ）
+function sideText(str, x, y, len, px, col) { g.save(); g.translate(x, y); g.rotate(Math.PI / 2); g.font = F("min", px); const w = rawW(str); raw(str, 0, 0, F("min", w > len ? px * len / w : px), col); g.restore(); }
 function slip(cx, cy, w, h, name) {   // 籤（白い紙に、上に赤い帯。名前は縦書き）
   g.save(); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 10; g.shadowOffsetY = 4; g.fillStyle = "#fbf6ea"; rr(cx - w / 2, cy - h / 2, w, h, 3); g.fill(); g.restore();
   g.fillStyle = "#b3122a"; g.fillRect(cx - w / 2, cy - h / 2, w, Math.max(4, h * 0.07)); g.fillStyle = "#d9b25a"; g.fillRect(cx - w / 2, cy - h / 2 + Math.max(4, h * 0.07), w, Math.max(1, h * 0.012));
-  if (name && w > 40) { const n = [...name].length, fs = Math.min(w * 0.5, (h * 0.8) / (n * 1.05)); vtext(name, cx, cy - h / 2 + h * 0.13 + (h * 0.8 - n * fs * 1.05) / 2, fs, "#1a1210"); }
+  if (name && w > 40 && ghLang.id === "en") sideText(T(name), cx, cy + h * 0.035, h * 0.84, Math.min(w * 0.42, 30), "#1a1210");
+  else if (name && w > 40) { name = T(name); const n = [...name].length, fs = Math.min(w * 0.5, (h * 0.8) / (n * 1.05)); vtext(name, cx, cy - h / 2 + h * 0.13 + (h * 0.8 - n * fs * 1.05) / 2, fs, "#1a1210"); }
 }
 function drawLot() {
   panel("出番籤");
@@ -793,7 +811,7 @@ function drawLot() {
     if (p.me) { g.strokeStyle = "#f4c84a"; g.lineWidth = 2; rr(x, y + 2, pw, ph2 - 4, 7); g.stroke(); }
     if (o === cur && e >= 0.8) { g.fillStyle = "rgba(244,200,74," + (0.18 + 0.12 * Math.sin(tNow * 8)) + ")"; rr(x, y + 2, pw, ph2 - 4, 7); g.fill(); }
     if (out) txt(o + "", x + 13, y + ph2 / 2, F("dela", 13), "#f4c84a");
-    g.font = F("maru", 14); let nf = 14; while (g.measureText(p.name).width > pw - (sc ? 64 : 32) && nf > 9) g.font = F("maru", --nf);
+    g.font = F("maru", 14); let nf = 14; while (g.measureText(p.name).width > pw - (sc ? (ghLang.id === "ja" ? 64 : 78) : 32) && nf > 9) g.font = F("maru", --nf);
     txt(p.name, x + 26, y + ph2 / 2, F("maru", nf), out ? "#fff" : p.me ? "rgba(255,226,150,.85)" : "rgba(255,255,255,.62)", "left");
     if (sc) txt(String(p.r.total), x + pw - 8, y + ph2 / 2 + 1, F("dela", 14), "#f4c84a", "right");
   });
@@ -859,8 +877,9 @@ function drawScore() {
     } else txt("―", cx, cy0 + 28, F("dela", 16), "#6a4a3a");
     g.fillStyle = "rgba(247,207,79,.5)"; g.fillRect(x + 8, cy0 + 52, cw - 16, 1);
     face(g, cx, cy0 + 72, 12, j.col);
-    const nm = [...j.name.replace(/\s/g, "")], lh = Math.min(17, (chh - 98) / nm.length);
-    nm.forEach((c, q) => txt(c, cx, cy0 + 100 + q * lh, F("min", Math.min(15, lh - 1)), "#fff"));
+    if (ghLang.id === "en") { sideText(T(j.name), cx, cy0 + 88 + (chh - 94) / 2, chh - 100, 15, "#fff"); return; }
+    const nm = [...T(j.name).replace(/\s/g, "")], lh = Math.min(17, (chh - 98) / nm.length);
+    nm.forEach((c, q) => raw(c, cx, cy0 + 100 + q * lh, F("min", Math.min(15, lh - 1)), "#fff"));
   });
   const yb = cy0 + chh + 24;
   if (run.shown > 0 && run.shown < 7) { const j = SC.judges[run.shown - 1]; txt(j.name + "（" + j.tag + "）", W / 2, yb, F("maru", 12), "#e8cdb8"); }
@@ -888,7 +907,7 @@ function drawWait(dt) {
 }
 function drawToFinal() {
   panel(""); const k = 1 + 0.5 * Math.exp(-pt * 10);
-  g.save(); g.translate(W / 2, H * 0.3); g.scale(k, k); goldText(g, "最終決戦", 0, 0, F("dela", 56), "center", 10); g.restore();
+  g.save(); g.translate(W / 2, H * 0.3); g.scale(k, k); goldText(g, "最終決戦", 0, 0, F("dela", ghLang.id === "en" ? 42 : 56), "center", 10); g.restore();
   txt("1本目 " + run.total + "点・" + run.rank + "位で通過", W / 2, H * 0.3 + 64, F("maru", 15), "#f4c84a");
   const names = [run.name, run.fin[0].name, run.fin[1].name];
   names.forEach((nm, i) => { const y = H * 0.5 + i * 44; goldBox(g, 40, y - 18, W - 80, 36, 10, i ? 2 : 3); if (!i) { g.fillStyle = "rgba(244,200,74,.22)"; rr(43, y - 15, W - 86, 30, 8); g.fill(); } nameFit(nm, W / 2, y, 19, "#fff", "center", W - 110); });
@@ -972,7 +991,7 @@ function drawCard() {
   const T = (s, x, y, f, col, al, mw) => { k.font = f; if (mw) { let px = parseFloat(f); while (k.measureText(s).width > mw && px > 12) { px -= 2; f = f.replace(/^[\d.]+px/, px + "px"); k.font = f; } } k.textAlign = al || "center"; k.textBaseline = "middle"; k.fillStyle = col; k.fillText(s, x, y); };
   if (!cover(k, BG.card, cw, ch)) { const gr = k.createLinearGradient(0, 0, 0, ch); gr.addColorStop(0, "#9a1424"); gr.addColorStop(1, "#1a0306"); k.fillStyle = gr; k.fillRect(0, 0, cw, ch); }
   T("漫才日本一決定戦", 60, 82, F("min", 26), "#f4c84a", "left"); goldText(k, "決勝の夜", 60, 128, F("dela", 50), "left");
-  T(r.name, cw - 60, 84, F("dela", 54), "#fff", "right", 640);
+  T(r.name, cw - 60, 84, F("dela", 54), "#fff", "right", ghLang.id === "en" ? 540 : 640);
   if (r.sc1) {
     T("出番 " + r.order + "番目" + (r.fromRevive ? "（敗者復活から）" : ""), cw - 60, 138, F("maru", 24), "#d9b9a8", "right");
     const x0 = 60, cwid = (cw - 120) / 7;
@@ -1001,7 +1020,7 @@ function showResult() {
   $("sResult").hidden = false; $("sResult").scrollTop = 0;
   if (window.ghTrack) ghTrack("result_view");
 }
-const shareText = () => "「" + run.name + "」" + info.share + "\n#決勝の夜\nhttps://gunhana.com/kessho-no-yoru/";
+const shareText = () => T("「" + run.name + "」" + info.share + "\n#決勝の夜\nhttps://gunhana.com/kessho-no-yoru/");
 $("bShare").onclick = () => window.open("https://x.com/intent/post?text=" + encodeURIComponent(shareText()), "_blank", "noopener");
 $("bSave").onclick = async () => {
   if (!cardBlob) return; const file = new File([cardBlob], "kessho-no-yoru.png", { type: "image/png" });
