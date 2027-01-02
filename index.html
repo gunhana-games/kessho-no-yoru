@@ -82,6 +82,10 @@
   html[lang=en] h1 { font-size:50px; }
   html[lang=en] #bar button i { font-size:10px; }
   @media (max-height:600px) { h1 { font-size:50px; } .lead { margin:10px 0; font-size:13.5px; } .big { margin-top:10px; } }
+  /* 題名より上の細い帯（イベントの案内・月額メンバー）の分だけ、下げる */
+  #mute { top:calc(6px + var(--gh-top, 0px)); }
+  /* 題名より上の細い帯（イベントの案内・月額メンバー）の分だけ、下げる */
+  #sTitle { justify-content:safe center; overflow-y:auto; }
 </style>
 </head>
 <body>
@@ -256,6 +260,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
   <button id="mute">音 入</button>
 
   <section class="sheet" id="sTitle">
+    <div data-gh-member data-gh-top></div>
     <p class="kicker">漫才日本一決定戦</p>
     <h1>決勝の夜</h1>
     <p class="lead">
@@ -277,7 +282,6 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
       <p id="optNote"></p>
     </div>
     <div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a><div data-gh-lang></div></div>
-    <div data-gh-member></div>
   </section>
 
   <section class="sheet" id="sResult" hidden>
